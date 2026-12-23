@@ -11,6 +11,9 @@
     <color name="target">#E57373</color>
     <color name="grid">#404040</color>
 
+    <!-- The wave on a touched button. It is half transparent. -->
+    <color name="touched">#8064B5F6</color>
+
     <!-- App icon -->
     <color name="icon_background">#1565C0</color>
 </resources>
