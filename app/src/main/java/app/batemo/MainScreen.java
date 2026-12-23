@@ -1,6 +1,7 @@
 package app.batemo;
 
 import android.content.res.Resources;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
 
@@ -29,6 +30,20 @@ final class MainScreen
         estimateView = root.findViewById(R.id.estimate);
         targetView = root.findViewById(R.id.legend_target);
         graphView = root.findViewById(R.id.graph);
+
+        limitTextSize((TextView) root.findViewById(R.id.legend_discharging));
+        limitTextSize((TextView) root.findViewById(R.id.legend_charging));
+        limitTextSize(targetView);
+    }
+
+    /** Keeps the text on one line if the user has set a very large text. */
+    private void limitTextSize(TextView view)
+    {
+        float maxSize = resources.getDimension(R.dimen.graph_max_text_size);
+        if (view.getTextSize() > maxSize)
+        {
+            view.setTextSize(TypedValue.COMPLEX_UNIT_PX, maxSize);
+        }
     }
 
     void show(BatteryHistory history, int targetLevel)

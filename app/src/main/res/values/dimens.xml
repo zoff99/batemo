@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Larger text does not fit into one line below the graph.
+         This is "dp" and not "sp", so it does not grow. -->
+    <dimen name="graph_max_text_size">18dp</dimen>
+</resources>

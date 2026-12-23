@@ -20,24 +20,20 @@
         android:orientation="horizontal">
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:id="@+id/legend_discharging"
+            style="@style/LegendText"
             android:text="@string/legend_discharging"
             android:textColor="@color/discharging" />
 
         <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:id="@+id/legend_charging"
+            style="@style/LegendText"
             android:text="@string/legend_charging"
             android:textColor="@color/charging" />
 
         <TextView
             android:id="@+id/legend_target"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            style="@style/LegendText"
             android:textColor="@color/target" />
     </LinearLayout>
 </LinearLayout>

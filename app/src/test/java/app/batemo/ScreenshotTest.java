@@ -200,6 +200,18 @@ public class ScreenshotTest
     }
 
     @Test
+    public void mainLargeText()
+    {
+        addThreeDays();
+        float[] textSizes = {1.3f, 1.5f, 2.0f};
+        for (float textSize : textSizes)
+        {
+            useDevice(withTextSize(DeviceConfig.NEXUS_5, textSize));
+            paparazzi.snapshot(showMain(20), "size_" + textSize);
+        }
+    }
+
+    @Test
     public void mainPinchZoom()
     {
         addThreeDays();
@@ -265,16 +277,30 @@ public class ScreenshotTest
     /** Swaps width and height, everything else stays the same. */
     private static DeviceConfig turnToLandscape(DeviceConfig device)
     {
+        return change(device, device.getScreenHeight(), device.getScreenWidth(),
+                ScreenOrientation.LANDSCAPE, device.getFontScale());
+    }
+
+    /** Changes the text size. 1 is normal, 2 is twice as large. */
+    private static DeviceConfig withTextSize(DeviceConfig device, float textSize)
+    {
+        return change(device, device.getScreenWidth(), device.getScreenHeight(),
+                device.getOrientation(), textSize);
+    }
+
+    private static DeviceConfig change(DeviceConfig device, int width, int height,
+            ScreenOrientation orientation, float textSize)
+    {
         return device.copy(
-                device.getScreenHeight(),
-                device.getScreenWidth(),
+                width,
+                height,
                 device.getXdpi(),
                 device.getYdpi(),
-                ScreenOrientation.LANDSCAPE,
+                orientation,
                 device.getUiMode(),
                 device.getNightMode(),
                 device.getDensity(),
-                device.getFontScale(),
+                textSize,
                 device.getLayoutDirection(),
                 device.getLocale(),
                 device.getRatio(),
