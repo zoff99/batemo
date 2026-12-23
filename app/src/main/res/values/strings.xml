@@ -20,5 +20,7 @@
 
     <!-- Settings screen -->
     <string name="settings">Settings</string>
-    <string name="settings_target">Show the runtime until the battery is at %1$d %%</string>
+    <string name="settings_target">Show the runtime until the battery is at</string>
+    <string name="settings_minus">One percent less</string>
+    <string name="settings_plus">One percent more</string>
 </resources>

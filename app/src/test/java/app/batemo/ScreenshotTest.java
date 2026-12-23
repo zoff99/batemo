@@ -185,6 +185,28 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
     }
 
+    @Test
+    public void settingsButtonsChangeByOne()
+    {
+        View root = paparazzi.inflate(R.layout.activity_settings);
+        SettingsScreen screen = new SettingsScreen(root, 98);
+        View minus = root.findViewById(R.id.target_minus);
+        View plus = root.findViewById(R.id.target_plus);
+
+        plus.performClick();
+        assertEquals(99, screen.getTargetLevel());
+        assertEquals("99 %", getText(root, R.id.target_text));
+        plus.performClick();
+        assertEquals(99, screen.getTargetLevel());
+
+        for (int i = 0; i < 100; i++)
+        {
+            minus.performClick();
+        }
+        assertEquals(0, screen.getTargetLevel());
+        assertEquals("0 %", getText(root, R.id.target_text));
+    }
+
     private void useDevice(DeviceConfig device)
     {
         paparazzi.unsafeUpdateConfig(device, "AppTheme", null);

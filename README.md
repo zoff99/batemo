@@ -43,7 +43,7 @@ All code is in `app/src/main/java/app/batemo`.
 | `BatteryGraphView`  | Draws the graph and handles the fingers        |
 | `MainScreen`        | Fills the texts of the main screen             |
 | `MainActivity`      | The main screen                                |
-| `SettingsScreen`    | Connects the slider with its text              |
+| `SettingsScreen`    | Connects slider and buttons with the text      |
 | `SettingsActivity`  | The settings screen                            |
 | `SampleAlarm`       | Starts the 15 minute alarm                     |
 | `SampleReceiver`    | Stores a sample when the alarm is running      |
