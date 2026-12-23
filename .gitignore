@@ -8,5 +8,5 @@ build/
 *.iml
 local.properties
 
-# Pictures created by "gradle recordPaparazziDebug"
+# Pictures created by "./gradlew recordPaparazziDebug"
 app/src/test/snapshots/

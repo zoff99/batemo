@@ -22,7 +22,7 @@ import java.util.TimeZone;
 
 /**
  * Renders the screens to pictures, without a phone or emulator.
- * Run "gradle recordPaparazziDebug" to create them.
+ * Run "./gradlew recordPaparazziDebug" to create them.
  */
 public class ScreenshotTest
 {

@@ -16,12 +16,13 @@ A small battery monitor for Android 5.0 (API 21) and newer.
 
 ## Build
 
-You need JDK 17 or newer, the Android SDK (platform 35) and Gradle 8.14.
-Android Studio brings all of this.
+You need JDK 17 or newer and the Android SDK (platform 35). Android
+Studio brings both. Gradle is downloaded by the first build.
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-    gradle assembleDebug            # the app: app/build/outputs/apk/debug
-    gradle testDebugUnitTest        # all tests
-    gradle recordPaparazziDebug     # pictures: app/src/test/snapshots/images
+    ./gradlew assembleDebug            # the app: app/build/outputs/apk/debug
+    ./gradlew testDebugUnitTest        # all tests
+    ./gradlew recordPaparazziDebug     # pictures: app/src/test/snapshots/images
 
 ## Where to find what
 
