@@ -1,0 +1,81 @@
+name: Nightly
+
+on:
+  push:
+    paths-ignore:
+      - 'README.md'
+  pull_request:
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Test, build and take screenshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      # Needed to move the nightly tag and to upload the screenshot.
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 17
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+
+      - name: Run tests and build the app
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+
+      # Without this the emulator would be very slow.
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take screenshot in emulator
+        timeout-minutes: 30
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          profile: pixel_6
+          arch: x86_64
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash tools/ci_screenshot.sh batemo_nightly_main.png
+
+      # Also available for pull requests, in the summary of the CI run.
+      - name: Keep screenshot in this CI run
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot
+          path: batemo_nightly_main.png
+
+      # The release is only changed by a push to the default branch.
+      - name: Move nightly tag to this commit
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        run: git tag -f nightly && git push origin nightly -f
+
+      # The file name is always the same, so the old picture is replaced.
+      - name: Upload screenshot to nightly release
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        uses: ncipollo/release-action@v1
+        with:
+          tag: nightly
+          prerelease: true
+          allowUpdates: true
+          omitBodyDuringUpdate: true
+          omitNameDuringUpdate: true
+          replacesArtifacts: true
+          artifactErrorsFailBuild: true
+          artifacts: batemo_nightly_main.png
