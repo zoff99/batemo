@@ -23,19 +23,21 @@ public class GraphRangeTest
         assertEquals(endHour * HOUR, range.getEnd());
     }
 
-    @Test
-    public void newestDayIsShownFirst()
+    /** Zooms in to the hours 180 to 240 and then moves to 90 to 150. */
+    private void zoomAndMove()
     {
-        assertRange(216, 240);
-        range.setData(0, 250 * HOUR);
-        assertRange(226, 250);
+        range.zoom(4, 1);
+        assertRange(180, 240);
+        range.move(-1.5f);
+        assertRange(90, 150);
     }
 
     @Test
-    public void shortHistoryIsShownCompletely()
+    public void everythingIsShownFirst()
     {
-        range.setData(100 * HOUR, 105 * HOUR);
-        assertRange(100, 105);
+        assertRange(0, 240);
+        range.setData(0, 250 * HOUR);
+        assertRange(0, 250);
     }
 
     @Test
@@ -49,9 +51,9 @@ public class GraphRangeTest
     public void zoomKeepsTheFocusInPlace()
     {
         range.zoom(2, 0.5f);
-        assertRange(222, 234);
+        assertRange(60, 180);
         range.zoom(0.5f, 0.5f);
-        assertRange(216, 240);
+        assertRange(0, 240);
     }
 
     @Test
@@ -69,27 +71,41 @@ public class GraphRangeTest
         range.zoom(0, 0.5f);
         range.zoom(-1, 0.5f);
         range.zoom(Float.NaN, 0.5f);
-        assertRange(216, 240);
+        assertRange(0, 240);
     }
 
     @Test
     public void moveStopsAtTheEnds()
     {
-        range.move(-0.5f);
-        assertRange(204, 228);
+        zoomAndMove();
         range.move(-1000);
-        assertRange(0, 24);
+        assertRange(0, 60);
         range.move(1000);
-        assertRange(216, 240);
+        assertRange(180, 240);
     }
 
     @Test
     public void newDataKeepsTheZoomOfTheUser()
     {
-        range.move(-0.5f);
+        zoomAndMove();
         range.setData(0, 250 * HOUR);
-        assertRange(204, 228);
+        assertRange(90, 150);
+    }
+
+    @Test
+    public void resetShowsEverything()
+    {
+        zoomAndMove();
         range.reset();
-        assertRange(226, 250);
+        assertRange(0, 240);
+    }
+
+    @Test
+    public void newDataStaysVisibleAfterZoomingOutCompletely()
+    {
+        zoomAndMove();
+        range.zoom(0.01f, 0.5f);
+        range.setData(0, 250 * HOUR);
+        assertRange(0, 250);
     }
 }

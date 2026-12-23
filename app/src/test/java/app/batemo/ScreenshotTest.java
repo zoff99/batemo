@@ -218,15 +218,14 @@ public class ScreenshotTest
         View root = showMain(20);
         paparazzi.snapshot(root, "before");
 
-        // Two fingers move together, so more of the time line is visible.
-        View graph = root.findViewById(R.id.graph);
-        pinch(graph, 800, 200);
-        paparazzi.snapshot(root, "zoomed_out");
-
         // Two fingers move apart, so a smaller part is visible.
-        pinch(graph, 200, 800);
+        View graph = root.findViewById(R.id.graph);
         pinch(graph, 200, 800);
         paparazzi.snapshot(root, "zoomed_in");
+
+        // Two fingers move together, so more of the time line is visible.
+        pinch(graph, 800, 500);
+        paparazzi.snapshot(root, "zoomed_out");
     }
 
     @Test

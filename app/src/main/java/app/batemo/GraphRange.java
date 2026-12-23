@@ -6,9 +6,6 @@ package app.batemo;
  */
 final class GraphRange
 {
-    /** This much is visible before the user zooms. */
-    static final long DEFAULT_SPAN = 24 * 60 * 60 * 1000L;
-
     /** The user can not zoom in further than this. */
     static final long MIN_SPAN = 30 * 60 * 1000L;
 
@@ -44,11 +41,11 @@ final class GraphRange
         }
     }
 
-    /** Goes back to the default: the newest 24 hours. */
+    /** Goes back to the default: everything is visible. */
     void reset()
     {
         changedByUser = false;
-        show(dataEnd - DEFAULT_SPAN, DEFAULT_SPAN);
+        show(dataStart, dataEnd - dataStart);
     }
 
     /**
@@ -61,20 +58,25 @@ final class GraphRange
         {
             return;
         }
-        changedByUser = true;
 
         long span = end - start;
         long focusMillis = start + (long) (span * focus);
         long newSpan = limitSpan((long) (span / factor));
         show(focusMillis - (long) (newSpan * focus), newSpan);
+        changedByUser = !isEverythingVisible();
     }
 
     /** Moves by a part of the visible width. 1 is the full width. */
     void move(float part)
     {
-        changedByUser = true;
         long span = end - start;
         show(start + (long) (span * part), span);
+        changedByUser = !isEverythingVisible();
+    }
+
+    private boolean isEverythingVisible()
+    {
+        return start == dataStart && end == dataEnd;
     }
 
     private long limitSpan(long span)
