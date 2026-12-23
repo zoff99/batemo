@@ -48,3 +48,16 @@ All code is in `app/src/main/java/app/batemo`.
 | `SampleAlarm`       | Starts the 15 minute alarm                     |
 | `SampleReceiver`    | Stores a sample when the alarm is running      |
 | `BootReceiver`      | Starts the alarm again after a reboot          |
+
+## License
+
+Copyright (C) 2026 the batemo authors
+
+batemo is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+It comes without any warranty. See the file `LICENSE` for the details.
+
+SPDX-License-Identifier: GPL-3.0-or-later
