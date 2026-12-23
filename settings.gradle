@@ -1,0 +1,19 @@
+// Where Gradle looks for the build plugins.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+// Where Gradle looks for libraries.
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'batemo'
+include ':app'

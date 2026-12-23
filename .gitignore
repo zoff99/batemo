@@ -1,0 +1,9 @@
+# Files created by the build
+.gradle/
+.kotlin/
+build/
+
+# Files that only make sense on one computer
+.idea/
+*.iml
+local.properties
