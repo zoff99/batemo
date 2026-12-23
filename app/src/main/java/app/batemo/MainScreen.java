@@ -88,6 +88,10 @@ final class MainScreen
     private String formatDuration(long millis)
     {
         long minutes = millis / MINUTE_MILLIS;
+        if (minutes < 60)
+        {
+            return resources.getString(R.string.duration_minutes, minutes);
+        }
         return resources.getString(R.string.duration, minutes / 60, minutes % 60);
     }
 }
