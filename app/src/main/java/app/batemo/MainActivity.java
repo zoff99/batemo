@@ -6,14 +6,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
+import android.view.View;
 
 /**
  * The main screen. It only works while it is visible.
  */
 public final class MainActivity extends Activity
 {
-    private static final int DEFAULT_TARGET_LEVEL = 20;
-
     private Storage storage;
     private MainScreen screen;
 
@@ -34,6 +33,15 @@ public final class MainActivity extends Activity
         setContentView(R.layout.activity_main);
         storage = new Storage(this);
         screen = new MainScreen(findViewById(R.id.main));
+
+        findViewById(R.id.settings).setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            }
+        });
     }
 
     @Override
@@ -63,6 +71,6 @@ public final class MainActivity extends Activity
         {
             history = storage.addSample(sample);
         }
-        screen.show(history, DEFAULT_TARGET_LEVEL);
+        screen.show(history, storage.loadTargetLevel());
     }
 }

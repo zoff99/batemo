@@ -10,6 +10,8 @@ final class Storage
 {
     private static final String FILE_NAME = "batemo";
     private static final String KEY_HISTORY = "history";
+    private static final String KEY_TARGET_LEVEL = "target_level";
+    private static final int DEFAULT_TARGET_LEVEL = 20;
 
     private final SharedPreferences preferences;
 
@@ -32,5 +34,16 @@ final class Storage
             preferences.edit().putString(KEY_HISTORY, HistoryText.write(history)).apply();
         }
         return history;
+    }
+
+    /** The level (in percent) until which the runtime is calculated. */
+    int loadTargetLevel()
+    {
+        return preferences.getInt(KEY_TARGET_LEVEL, DEFAULT_TARGET_LEVEL);
+    }
+
+    void saveTargetLevel(int targetLevel)
+    {
+        preferences.edit().putInt(KEY_TARGET_LEVEL, targetLevel).apply();
     }
 }
