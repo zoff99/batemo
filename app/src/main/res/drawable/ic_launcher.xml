@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon for Android 5 to 7: the battery on a blue circle. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+
+    <!-- Moves the 108 x 108 picture, so that its middle is visible. -->
+    <group
+        android:translateX="-18"
+        android:translateY="-18">
+
+        <!-- The blue circle -->
+        <path
+            android:fillColor="#1565C0"
+            android:pathData="M54,20 A34,34 0 1,1 54,88 A34,34 0 1,1 54,20 Z" />
+
+        <!-- The battery with its cap -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M49,30 H59 A2,2 0 0,1 61,32 V35 H65 A5,5 0 0,1 70,40 V73 A5,5 0 0,1 65,78 H43 A5,5 0 0,1 38,73 V40 A5,5 0 0,1 43,35 H47 V32 A2,2 0 0,1 49,30 Z" />
+
+        <!-- The line of the graph -->
+        <path
+            android:pathData="M44,51 L51,59 L56,54 L64,65"
+            android:strokeWidth="4.5"
+            android:strokeColor="#1565C0"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
