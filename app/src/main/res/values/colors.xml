@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Black pixels use no power on OLED screens. -->
+    <color name="background">#000000</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_weak">#B0B0B0</color>
+
+    <!-- Blue and yellow can also be told apart by color blind people. -->
+    <color name="discharging">#64B5F6</color>
+    <color name="charging">#FFCA28</color>
+    <color name="target">#E57373</color>
+    <color name="grid">#404040</color>
+</resources>
