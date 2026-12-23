@@ -88,6 +88,11 @@ public class ScreenshotTest
         return ((TextView) root.findViewById(id)).getText().toString();
     }
 
+    private static void assertEndTimeIsHidden(View root)
+    {
+        assertEquals(View.GONE, root.findViewById(R.id.end_time).getVisibility());
+    }
+
     @Test
     public void mainDischarging()
     {
@@ -97,6 +102,7 @@ public class ScreenshotTest
         assertEquals("73 %", getText(root, R.id.level));
         assertEquals("Discharging", getText(root, R.id.state));
         assertEquals("11 h 12 min until 20 %", getText(root, R.id.estimate));
+        assertEquals("Thu. 08.01.2026 14:27", getText(root, R.id.end_time));
     }
 
     @Test
@@ -108,6 +114,7 @@ public class ScreenshotTest
         View root = showMain(20);
         paparazzi.snapshot(root);
         assertEquals("Charging", getText(root, R.id.state));
+        assertEquals("Thu. 08.01.2026 10:46", getText(root, R.id.end_time));
     }
 
     @Test
@@ -118,6 +125,7 @@ public class ScreenshotTest
         View root = showMain(20);
         paparazzi.snapshot(root);
         assertEquals("Fully charged", getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test
@@ -128,6 +136,7 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
         assertEquals("Runtime is shown after the level drops by 1 %",
                 getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test
@@ -140,6 +149,7 @@ public class ScreenshotTest
         assertEquals("Still at 57 % after 45 min. "
                 + "Runtime is shown after the level drops by 1 %",
                 getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test
@@ -150,6 +160,7 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
         assertEquals("Time is shown after the level rises by 1 %",
                 getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test
@@ -163,6 +174,7 @@ public class ScreenshotTest
         assertEquals("No change for 1 h 30 min. "
                 + "Charging may be paused, or the charger is too weak",
                 getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test
@@ -175,6 +187,7 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
         assertEquals("The level drops while charging. The charger may be too weak",
                 getText(root, R.id.estimate));
+        assertEndTimeIsHidden(root);
     }
 
     @Test

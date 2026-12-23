@@ -5,6 +5,10 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.TextView;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 /**
  * Fills the views of the main screen.
  */
@@ -15,10 +19,14 @@ final class MainScreen
     /** Without any change for this long, the charging does not work well. */
     private static final long CHARGING_STUCK_MILLIS = 60 * MINUTE_MILLIS;
 
+    /** Example: "Mon. 28.12.2026 14:35" */
+    private static final String END_TIME_FORMAT = "EEE. dd.MM.yyyy HH:mm";
+
     private final Resources resources;
     private final TextView levelView;
     private final TextView stateView;
     private final TextView estimateView;
+    private final TextView endTimeView;
     private final TextView targetView;
     private final BatteryGraphView graphView;
 
@@ -28,6 +36,7 @@ final class MainScreen
         levelView = root.findViewById(R.id.level);
         stateView = root.findViewById(R.id.state);
         estimateView = root.findViewById(R.id.estimate);
+        endTimeView = root.findViewById(R.id.end_time);
         targetView = root.findViewById(R.id.legend_target);
         graphView = root.findViewById(R.id.graph);
 
@@ -63,11 +72,13 @@ final class MainScreen
             levelView.setText(R.string.level_unknown);
             stateView.setText("");
             estimateView.setText("");
+            endTimeView.setVisibility(View.GONE);
             return;
         }
 
         levelView.setText(resources.getString(R.string.level, newest.level));
         long estimate = RuntimeEstimator.estimateMillis(history, targetLevel);
+        showEndTime(history, estimate);
         if (newest.charging)
         {
             stateView.setText(R.string.charging);
@@ -82,13 +93,37 @@ final class MainScreen
         }
     }
 
+    /** Shows the date and time when the estimated time is over. */
+    private void showEndTime(BatteryHistory history, long estimate)
+    {
+        BatterySample newest = history.getNewest();
+        boolean chargingProblem = newest.charging
+                && (isChargingStuck(history) || history.isDroppingWhileCharging());
+
+        // The estimate is not above 0 if it is unknown or already over.
+        if (estimate <= 0 || chargingProblem)
+        {
+            endTimeView.setVisibility(View.GONE);
+            return;
+        }
+
+        SimpleDateFormat format = new SimpleDateFormat(END_TIME_FORMAT, Locale.ENGLISH);
+        endTimeView.setText(format.format(new Date(newest.timeMillis + estimate)));
+        endTimeView.setVisibility(View.VISIBLE);
+    }
+
+    private static boolean isChargingStuck(BatteryHistory history)
+    {
+        return history.getUnchangedMillis() >= CHARGING_STUCK_MILLIS;
+    }
+
     private String getChargingText(BatteryHistory history, long estimate)
     {
         if (estimate == 0)
         {
             return resources.getString(R.string.estimate_full);
         }
-        if (history.getUnchangedMillis() >= CHARGING_STUCK_MILLIS)
+        if (isChargingStuck(history))
         {
             return resources.getString(R.string.charging_stuck,
                     formatDuration(history.getUnchangedMillis()));

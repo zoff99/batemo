@@ -27,6 +27,13 @@
         android:textColor="@color/text"
         android:textSize="22sp" />
 
+    <TextView
+        android:id="@+id/end_time"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text_weak"
+        android:textSize="18sp" />
+
     <Button
         android:id="@+id/settings"
         android:layout_width="wrap_content"
