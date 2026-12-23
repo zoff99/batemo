@@ -60,7 +60,8 @@ public final class BatteryGraphView extends View
         linePaint.setStrokeWidth(toPixels(TypedValue.COMPLEX_UNIT_DIP, 2.5f));
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         gridPaint.setStrokeWidth(toPixels(TypedValue.COMPLEX_UNIT_DIP, 1));
-        textPaint.setTextSize(toPixels(TypedValue.COMPLEX_UNIT_SP, 12));
+        textPaint.setTextSize(Math.min(toPixels(TypedValue.COMPLEX_UNIT_SP, 12),
+                getResources().getDimension(R.dimen.graph_max_text_size)));
         textPaint.setColor(getResources().getColor(R.color.text_weak));
 
         zoomDetector = new ScaleGestureDetector(context, new ZoomListener());
@@ -158,10 +159,22 @@ public final class BatteryGraphView extends View
         float y = getHeight() - gap;
         textPaint.setTextAlign(Paint.Align.LEFT);
         canvas.drawText(startLabel, left, y, textPaint);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        canvas.drawText(middleLabel, (left + right) / 2, y, textPaint);
         textPaint.setTextAlign(Paint.Align.RIGHT);
         canvas.drawText(endLabel, right, y, textPaint);
+        if (hasSpaceForMiddleLabel())
+        {
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(middleLabel, (left + right) / 2, y, textPaint);
+        }
+    }
+
+    /** With large text, the middle label would cover the other two. */
+    private boolean hasSpaceForMiddleLabel()
+    {
+        float sideWidth = Math.max(textPaint.measureText(startLabel),
+                textPaint.measureText(endLabel));
+        float middleWidth = textPaint.measureText(middleLabel);
+        return 2 * sideWidth + middleWidth + 2 * gap <= right - left;
     }
 
     private void drawHistory(Canvas canvas)
