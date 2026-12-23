@@ -6,6 +6,9 @@ import android.graphics.Paint;
 import android.text.format.DateUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
 
 /**
@@ -28,6 +31,9 @@ public final class BatteryGraphView extends View
 
     /** The space between the labels and the graph. */
     private final float gap;
+
+    private final ScaleGestureDetector zoomDetector;
+    private final GestureDetector moveDetector;
 
     private BatteryHistory history = new BatteryHistory();
     private int targetLevel = 0;
@@ -56,6 +62,10 @@ public final class BatteryGraphView extends View
         gridPaint.setStrokeWidth(toPixels(TypedValue.COMPLEX_UNIT_DIP, 1));
         textPaint.setTextSize(toPixels(TypedValue.COMPLEX_UNIT_SP, 12));
         textPaint.setColor(getResources().getColor(R.color.text_weak));
+
+        zoomDetector = new ScaleGestureDetector(context, new ZoomListener());
+        zoomDetector.setQuickScaleEnabled(false);
+        moveDetector = new GestureDetector(context, new MoveListener());
     }
 
     private float toPixels(int unit, float value)
@@ -199,5 +209,62 @@ public final class BatteryGraphView extends View
     private float getY(int level)
     {
         return bottom - level * (bottom - top) / 100f;
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event)
+    {
+        zoomDetector.onTouchEvent(event);
+        moveDetector.onTouchEvent(event);
+        return true;
+    }
+
+    /** Zooms when two fingers are moved apart or together. */
+    private final class ZoomListener extends ScaleGestureDetector.SimpleOnScaleGestureListener
+    {
+        @Override
+        public boolean onScale(ScaleGestureDetector detector)
+        {
+            float width = right - left;
+            if (width > 0)
+            {
+                float focus = (detector.getFocusX() - left) / width;
+                focus = Math.max(0, Math.min(1, focus));
+                range.zoom(detector.getScaleFactor(), focus);
+                onRangeChanged();
+            }
+            return true;
+        }
+    }
+
+    /** Moves the graph with the finger. A double tap resets the zoom. */
+    private final class MoveListener extends GestureDetector.SimpleOnGestureListener
+    {
+        @Override
+        public boolean onDown(MotionEvent event)
+        {
+            return true;
+        }
+
+        @Override
+        public boolean onScroll(MotionEvent first, MotionEvent current,
+                float distanceX, float distanceY)
+        {
+            float width = right - left;
+            if (width > 0)
+            {
+                range.move(distanceX / width);
+                onRangeChanged();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean onDoubleTap(MotionEvent event)
+        {
+            range.reset();
+            onRangeChanged();
+            return true;
+        }
     }
 }
