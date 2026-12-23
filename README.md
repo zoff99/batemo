@@ -1,0 +1,46 @@
+# batemo
+
+A small battery monitor for Android 5.0 (API 21) and newer.
+
+- Shows the battery level and how long it lasts until a level you choose.
+- While charging, it shows how long it takes until the battery is full.
+- Shows the level over time as a graph. Charging has its own color.
+  Pinch to zoom, drag to move, double tap to go back to the newest day.
+
+## Battery use
+
+- The app has no service, no polling and never keeps the phone awake.
+- About every 15 minutes it stores one sample. This never wakes up the
+  phone: if it sleeps, the sample is stored the next time it is awake.
+- At most 1000 samples are kept, which is about 10 days.
+
+## Build
+
+You need JDK 17 or newer, the Android SDK (platform 35) and Gradle 8.14.
+Android Studio brings all of this.
+
+    gradle assembleDebug            # the app: app/build/outputs/apk/debug
+    gradle testDebugUnitTest        # all tests
+    gradle recordPaparazziDebug     # pictures: app/src/test/snapshots/images
+
+## Where to find what
+
+All code is in `app/src/main/java/app/batemo`.
+
+| File                | What it does                                   |
+|---------------------|------------------------------------------------|
+| `BatterySample`     | One measurement: time, level, charging         |
+| `BatteryHistory`    | The list of samples, with a limited size       |
+| `HistoryText`       | Converts the history to text and back          |
+| `Storage`           | Loads and saves the history and the setting    |
+| `BatteryReader`     | Asks Android for the battery state             |
+| `RuntimeEstimator`  | Calculates the remaining time                  |
+| `GraphRange`        | Which part of the time line is visible         |
+| `BatteryGraphView`  | Draws the graph and handles the fingers        |
+| `MainScreen`        | Fills the texts of the main screen             |
+| `MainActivity`      | The main screen                                |
+| `SettingsScreen`    | Connects the slider with its text              |
+| `SettingsActivity`  | The settings screen                            |
+| `SampleAlarm`       | Starts the 15 minute alarm                     |
+| `SampleReceiver`    | Stores a sample when the alarm is running      |
+| `BootReceiver`      | Starts the alarm again after a reboot          |
