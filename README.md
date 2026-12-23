@@ -2,6 +2,9 @@
 
 A small battery monitor for Android 5.0 (API 21) and newer.
 
+<!-- Made by the CI run after each change, see .github/workflows/nightly.yml -->
+<img src="https://github.com/zoff99/batemo/releases/download/nightly/batemo_nightly_main.png" width="250" alt="Main screen of batemo">
+
 - Shows the battery level and how long it lasts until a level you choose.
 - While charging, it shows how long it takes until the battery is full.
 - Shows the level over time as a graph. Charging has its own color.
