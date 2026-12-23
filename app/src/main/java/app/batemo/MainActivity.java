@@ -42,6 +42,8 @@ public final class MainActivity extends Activity
                 startActivity(new Intent(MainActivity.this, SettingsActivity.class));
             }
         });
+
+        SampleAlarm.start(this);
     }
 
     @Override
