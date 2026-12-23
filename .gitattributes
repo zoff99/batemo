@@ -1,0 +1,5 @@
+# Windows needs its own line ends in this file.
+*.bat text eol=crlf
+
+# Git must never change this file.
+*.jar binary
