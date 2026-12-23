@@ -7,3 +7,6 @@ build/
 .idea/
 *.iml
 local.properties
+
+# Pictures created by "gradle recordPaparazziDebug"
+app/src/test/snapshots/

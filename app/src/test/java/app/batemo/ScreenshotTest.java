@@ -1,0 +1,258 @@
+package app.batemo;
+
+import static org.junit.Assert.assertEquals;
+
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import app.cash.paparazzi.DeviceConfig;
+import app.cash.paparazzi.Paparazzi;
+
+import com.android.resources.ScreenOrientation;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * Renders the screens to pictures, without a phone or emulator.
+ * Run "gradle recordPaparazziDebug" to create them.
+ */
+public class ScreenshotTest
+{
+    private static final long MINUTE = 60 * 1000L;
+
+    /** 2026-01-05 08:00 UTC, a Monday. */
+    private static final long START = 1767600000000L;
+
+    @Rule
+    public final Paparazzi paparazzi = new Paparazzi();
+
+    private final BatteryHistory history = new BatteryHistory();
+    private long now = START;
+
+    @Before
+    public void useSameTimeFormatEverywhere()
+    {
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        Locale.setDefault(Locale.US);
+        useDevice(DeviceConfig.NEXUS_5);
+    }
+
+    /** Adds samples every 15 minutes until the level is reached. */
+    private void addUntil(int endLevel, double percentPerSample, boolean charging)
+    {
+        double level = history.size() == 0 ? 100 : history.getNewest().level;
+        while (level != endLevel)
+        {
+            if (charging)
+            {
+                level = Math.min(endLevel, level + percentPerSample);
+            }
+            else
+            {
+                level = Math.max(endLevel, level - percentPerSample);
+            }
+            now += 15 * MINUTE;
+            history.add(new BatterySample(now, (int) Math.round(level), charging));
+        }
+    }
+
+    private void addThreeDays()
+    {
+        for (int day = 0; day < 3; day++)
+        {
+            addUntil(65, 1.5, false);
+            addUntil(35, 0.6, false);
+            addUntil(100, 9, true);
+        }
+        addUntil(73, 1.2, false);
+    }
+
+    private View showMain(int targetLevel)
+    {
+        View root = paparazzi.inflate(R.layout.activity_main);
+        root.setBackgroundResource(R.color.background);
+        new MainScreen(root).show(history, targetLevel);
+        return root;
+    }
+
+    private static String getText(View root, int id)
+    {
+        return ((TextView) root.findViewById(id)).getText().toString();
+    }
+
+    @Test
+    public void mainDischarging()
+    {
+        addThreeDays();
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("73 %", getText(root, R.id.level));
+        assertEquals("Discharging", getText(root, R.id.state));
+        assertEquals("11 h 12 min until 20 %", getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainCharging()
+    {
+        addThreeDays();
+        addUntil(40, 1.5, false);
+        addUntil(70, 8, true);
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("Charging", getText(root, R.id.state));
+    }
+
+    @Test
+    public void mainFull()
+    {
+        addThreeDays();
+        addUntil(100, 9, true);
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("Fully charged", getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainFirstStart()
+    {
+        history.add(new BatterySample(now, 57, false));
+        paparazzi.snapshot(showMain(20));
+    }
+
+    @Test
+    public void mainWithoutSamples()
+    {
+        paparazzi.snapshot(showMain(20));
+    }
+
+    @Test
+    public void mainLandscape()
+    {
+        useDevice(turnToLandscape(DeviceConfig.NEXUS_5));
+        addThreeDays();
+        paparazzi.snapshot(showMain(20));
+    }
+
+    @Test
+    public void mainSmallPhone()
+    {
+        useDevice(DeviceConfig.NEXUS_4);
+        addThreeDays();
+        paparazzi.snapshot(showMain(20));
+    }
+
+    @Test
+    public void mainPinchZoom()
+    {
+        addThreeDays();
+        View root = showMain(20);
+        paparazzi.snapshot(root, "before");
+
+        // Two fingers move together, so more of the time line is visible.
+        View graph = root.findViewById(R.id.graph);
+        pinch(graph, 800, 200);
+        paparazzi.snapshot(root, "zoomed_out");
+
+        // Two fingers move apart, so a smaller part is visible.
+        pinch(graph, 200, 800);
+        pinch(graph, 200, 800);
+        paparazzi.snapshot(root, "zoomed_in");
+    }
+
+    @Test
+    public void icon()
+    {
+        ImageView view = new ImageView(paparazzi.getContext());
+        view.setBackgroundResource(R.color.icon_background);
+        view.setImageResource(R.drawable.ic_launcher_foreground);
+        paparazzi.snapshot(view);
+    }
+
+    @Test
+    public void settings()
+    {
+        View root = paparazzi.inflate(R.layout.activity_settings);
+        root.setBackgroundResource(R.color.background);
+        new SettingsScreen(root, 20);
+        paparazzi.snapshot(root);
+    }
+
+    private void useDevice(DeviceConfig device)
+    {
+        paparazzi.unsafeUpdateConfig(device, "AppTheme", null);
+    }
+
+    /** Swaps width and height, everything else stays the same. */
+    private static DeviceConfig turnToLandscape(DeviceConfig device)
+    {
+        return device.copy(
+                device.getScreenHeight(),
+                device.getScreenWidth(),
+                device.getXdpi(),
+                device.getYdpi(),
+                ScreenOrientation.LANDSCAPE,
+                device.getUiMode(),
+                device.getNightMode(),
+                device.getDensity(),
+                device.getFontScale(),
+                device.getLayoutDirection(),
+                device.getLocale(),
+                device.getRatio(),
+                device.getSize(),
+                device.getKeyboard(),
+                device.getTouchScreen(),
+                device.getKeyboardState(),
+                device.getSoftButtons(),
+                device.getNavigation(),
+                device.getScreenRound());
+    }
+
+    /** Changes the distance between two fingers on the view. */
+    private static void pinch(View view, float startDistance, float endDistance)
+    {
+        int steps = 10;
+        long downTime = SystemClock.uptimeMillis();
+        sendTouch(view, downTime, 0, MotionEvent.ACTION_DOWN, 1, startDistance);
+
+        int secondFinger = 1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT;
+        sendTouch(view, downTime, 0, MotionEvent.ACTION_POINTER_DOWN | secondFinger,
+                2, startDistance);
+        for (int i = 1; i <= steps; i++)
+        {
+            float distance = startDistance + (endDistance - startDistance) * i / steps;
+            sendTouch(view, downTime, i, MotionEvent.ACTION_MOVE, 2, distance);
+        }
+        sendTouch(view, downTime, steps, MotionEvent.ACTION_POINTER_UP | secondFinger,
+                2, endDistance);
+        sendTouch(view, downTime, steps, MotionEvent.ACTION_UP, 1, endDistance);
+    }
+
+    private static void sendTouch(View view, long downTime, int step, int action,
+            int fingers, float distance)
+    {
+        MotionEvent.PointerProperties[] ids = new MotionEvent.PointerProperties[fingers];
+        MotionEvent.PointerCoords[] positions = new MotionEvent.PointerCoords[fingers];
+        for (int i = 0; i < fingers; i++)
+        {
+            ids[i] = new MotionEvent.PointerProperties();
+            ids[i].id = i;
+            positions[i] = new MotionEvent.PointerCoords();
+            positions[i].x = 500 + (i == 0 ? -distance / 2 : distance / 2);
+            positions[i].y = 300;
+        }
+
+        long eventTime = downTime + step * 16;
+        MotionEvent event = MotionEvent.obtain(downTime, eventTime, action, fingers,
+                ids, positions, 0, 0, 1, 1, 0, 0, 0, 0);
+        view.dispatchTouchEvent(event);
+        event.recycle();
+    }
+}
