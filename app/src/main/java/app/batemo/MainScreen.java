@@ -46,6 +46,12 @@ final class MainScreen
         }
     }
 
+    /** Zooms out, so that the graph shows all data. */
+    void resetZoom()
+    {
+        graphView.resetZoom();
+    }
+
     void show(BatteryHistory history, int targetLevel)
     {
         graphView.show(history, targetLevel);

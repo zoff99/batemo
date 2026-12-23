@@ -86,6 +86,13 @@ public final class BatteryGraphView extends View
         onRangeChanged();
     }
 
+    /** Zooms out, so that all data is visible. */
+    void resetZoom()
+    {
+        range.reset();
+        onRangeChanged();
+    }
+
     /** Has to be called after every change of the visible range. */
     private void onRangeChanged()
     {
@@ -275,8 +282,7 @@ public final class BatteryGraphView extends View
         @Override
         public boolean onDoubleTap(MotionEvent event)
         {
-            range.reset();
-            onRangeChanged();
+            resetZoom();
             return true;
         }
     }

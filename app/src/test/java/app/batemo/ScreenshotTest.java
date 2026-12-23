@@ -229,6 +229,23 @@ public class ScreenshotTest
     }
 
     @Test
+    public void mainResetZoom()
+    {
+        addThreeDays();
+        View root = paparazzi.inflate(R.layout.activity_main);
+        root.setBackgroundResource(R.color.background);
+        MainScreen screen = new MainScreen(root);
+        screen.show(history, 20);
+        paparazzi.snapshot(root, "before");
+        pinch(root.findViewById(R.id.graph), 200, 800);
+
+        // This happens when the app is opened again.
+        screen.resetZoom();
+        screen.show(history, 20);
+        paparazzi.snapshot(root, "after");
+    }
+
+    @Test
     public void icon()
     {
         ImageView view = new ImageView(paparazzi.getContext());

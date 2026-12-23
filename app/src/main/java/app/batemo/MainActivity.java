@@ -50,6 +50,8 @@ public final class MainActivity extends Activity
     protected void onStart()
     {
         super.onStart();
+        // The app was opened, maybe again: start with the full graph.
+        screen.resetZoom();
         showSample(BatteryReader.readNow(this));
         registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     }
