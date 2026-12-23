@@ -73,4 +73,32 @@ public class BatteryHistoryTest
         assertTrue(BatterySample.isChargingBetween(low, high));
         assertFalse(BatterySample.isChargingBetween(high, low));
     }
+
+    @Test
+    public void unchangedTimeStartsAtTheLastChange()
+    {
+        assertEquals(0, history.getUnchangedMillis());
+        history.add(new BatterySample(0, 51, false));
+        assertEquals(0, history.getUnchangedMillis());
+        history.add(new BatterySample(15 * MINUTE, 50, false));
+        history.add(new BatterySample(30 * MINUTE, 50, false));
+        history.add(new BatterySample(45 * MINUTE, 50, false));
+        assertEquals(30 * MINUTE, history.getUnchangedMillis());
+        history.add(new BatterySample(50 * MINUTE, 50, true));
+        assertEquals(0, history.getUnchangedMillis());
+    }
+
+    @Test
+    public void droppingWhileChargingIsDetected()
+    {
+        assertFalse(history.isDroppingWhileCharging());
+        history.add(new BatterySample(0, 50, false));
+        history.add(new BatterySample(15 * MINUTE, 49, true));
+        assertFalse(history.isDroppingWhileCharging());
+        history.add(new BatterySample(30 * MINUTE, 48, true));
+        history.add(new BatterySample(45 * MINUTE, 48, true));
+        assertTrue(history.isDroppingWhileCharging());
+        history.add(new BatterySample(60 * MINUTE, 49, true));
+        assertFalse(history.isDroppingWhileCharging());
+    }
 }

@@ -36,6 +36,41 @@ final class BatteryHistory
         return samples.get(samples.size() - 1);
     }
 
+    /** Returns for how long the level and the mode have stayed the same. */
+    long getUnchangedMillis()
+    {
+        if (samples.isEmpty())
+        {
+            return 0;
+        }
+        return getNewest().timeMillis - samples.get(getUnchangedIndex()).timeMillis;
+    }
+
+    /** Tells if the last change was a lower level, even with a charger. */
+    boolean isDroppingWhileCharging()
+    {
+        int index = getUnchangedIndex();
+        if (index < 1)
+        {
+            return false;
+        }
+        BatterySample before = samples.get(index - 1);
+        return before.charging && getNewest().charging
+                && before.level > getNewest().level;
+    }
+
+    /** Finds the oldest sample that is followed only by equal samples. */
+    private int getUnchangedIndex()
+    {
+        int index = samples.size() - 1;
+        while (index > 0 && samples.get(index - 1).level == getNewest().level
+                && samples.get(index - 1).charging == getNewest().charging)
+        {
+            index--;
+        }
+        return index;
+    }
+
     /**
      * Adds a new sample at the end.
      * Returns false if it was not needed, because nothing has changed.

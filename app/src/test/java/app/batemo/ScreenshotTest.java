@@ -124,7 +124,57 @@ public class ScreenshotTest
     public void mainFirstStart()
     {
         history.add(new BatterySample(now, 57, false));
-        paparazzi.snapshot(showMain(20));
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("Runtime is shown after the level drops by 1 %",
+                getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainWaitingForFirstDrop()
+    {
+        history.add(new BatterySample(now, 57, false));
+        history.add(new BatterySample(now + 45 * MINUTE, 57, false));
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("Still at 57 % after 45 min. "
+                + "Runtime is shown after the level drops by 1 %",
+                getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainChargingJustStarted()
+    {
+        history.add(new BatterySample(now, 57, true));
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("Time is shown after the level rises by 1 %",
+                getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainChargingStuck()
+    {
+        addThreeDays();
+        addUntil(80, 5, true);
+        history.add(new BatterySample(now + 90 * MINUTE, 80, true));
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("No change for 1 h 30 min. "
+                + "Charging may be paused, or the charger is too weak",
+                getText(root, R.id.estimate));
+    }
+
+    @Test
+    public void mainChargerTooWeak()
+    {
+        addThreeDays();
+        history.add(new BatterySample(now + 15 * MINUTE, 73, true));
+        history.add(new BatterySample(now + 30 * MINUTE, 72, true));
+        View root = showMain(20);
+        paparazzi.snapshot(root);
+        assertEquals("The level drops while charging. The charger may be too weak",
+                getText(root, R.id.estimate));
     }
 
     @Test

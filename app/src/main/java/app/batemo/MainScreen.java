@@ -11,6 +11,9 @@ final class MainScreen
 {
     private static final long MINUTE_MILLIS = 60 * 1000L;
 
+    /** Without any change for this long, the charging does not work well. */
+    private static final long CHARGING_STUCK_MILLIS = 60 * MINUTE_MILLIS;
+
     private final Resources resources;
     private final TextView levelView;
     private final TextView stateView;
@@ -48,34 +51,44 @@ final class MainScreen
         {
             stateView.setText(R.string.charging);
             stateView.setTextColor(resources.getColor(R.color.charging));
-            estimateView.setText(getChargingText(estimate));
+            estimateView.setText(getChargingText(history, estimate));
         }
         else
         {
             stateView.setText(R.string.discharging);
             stateView.setTextColor(resources.getColor(R.color.discharging));
-            estimateView.setText(getDischargingText(estimate, targetLevel));
+            estimateView.setText(getDischargingText(history, estimate, targetLevel));
         }
     }
 
-    private String getChargingText(long estimate)
+    private String getChargingText(BatteryHistory history, long estimate)
     {
-        if (estimate == RuntimeEstimator.UNKNOWN)
-        {
-            return resources.getString(R.string.estimate_unknown);
-        }
         if (estimate == 0)
         {
             return resources.getString(R.string.estimate_full);
         }
+        if (history.getUnchangedMillis() >= CHARGING_STUCK_MILLIS)
+        {
+            return resources.getString(R.string.charging_stuck,
+                    formatDuration(history.getUnchangedMillis()));
+        }
+        if (history.isDroppingWhileCharging())
+        {
+            return resources.getString(R.string.charging_too_weak);
+        }
+        if (estimate == RuntimeEstimator.UNKNOWN)
+        {
+            return resources.getString(R.string.charging_unknown);
+        }
         return resources.getString(R.string.estimate_charging, formatDuration(estimate));
     }
 
-    private String getDischargingText(long estimate, int targetLevel)
+    private String getDischargingText(BatteryHistory history, long estimate,
+            int targetLevel)
     {
         if (estimate == RuntimeEstimator.UNKNOWN)
         {
-            return resources.getString(R.string.estimate_unknown);
+            return getUnknownRuntimeText(history);
         }
         if (estimate == 0)
         {
@@ -83,6 +96,18 @@ final class MainScreen
         }
         return resources.getString(R.string.estimate_discharging,
                 formatDuration(estimate), targetLevel);
+    }
+
+    /** Explains what the app is waiting for. */
+    private String getUnknownRuntimeText(BatteryHistory history)
+    {
+        long unchangedMillis = history.getUnchangedMillis();
+        if (unchangedMillis < MINUTE_MILLIS)
+        {
+            return resources.getString(R.string.runtime_unknown);
+        }
+        return resources.getString(R.string.runtime_unknown_unchanged,
+                history.getNewest().level, formatDuration(unchangedMillis));
     }
 
     private String formatDuration(long millis)
