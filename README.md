@@ -39,6 +39,7 @@ All code is in `app/src/main/java/app/batemo`.
 | `Storage`           | Loads and saves the history and the setting    |
 | `BatteryReader`     | Asks Android for the battery state             |
 | `RuntimeEstimator`  | Calculates the remaining time                  |
+| `AverageRuntime`    | Learns how long the battery lasts on average   |
 | `GraphRange`        | Which part of the time line is visible         |
 | `BatteryGraphView`  | Draws the graph and handles the fingers        |
 | `MainScreen`        | Fills the texts of the main screen             |
