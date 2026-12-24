@@ -49,22 +49,24 @@ final class Storage
     /** Updates the average runtime with the newest sample. */
     private void putAverageRuntime(SharedPreferences.Editor editor, BatteryHistory history)
     {
-        AverageRuntime average = loadAverageRuntime();
+        AverageRuntime average = loadAverageRuntime(history);
         if (preferences.contains(KEY_AVERAGE_MILLIS))
         {
             average.learnNewest(history, SystemClock.elapsedRealtime());
-        }
-        else
-        {
-            // The first time: start with the samples that are already there.
-            average.learnAll(history);
         }
         editor.putLong(KEY_AVERAGE_MILLIS, average.getUsedMillis());
         editor.putLong(KEY_AVERAGE_PERCENT, average.getUsedPercent());
     }
 
-    AverageRuntime loadAverageRuntime()
+    AverageRuntime loadAverageRuntime(BatteryHistory history)
     {
+        if (!preferences.contains(KEY_AVERAGE_MILLIS))
+        {
+            // The first time: start with the samples that are already there.
+            AverageRuntime average = new AverageRuntime(0, 0);
+            average.learnAll(history);
+            return average;
+        }
         return new AverageRuntime(preferences.getLong(KEY_AVERAGE_MILLIS, 0),
                 preferences.getLong(KEY_AVERAGE_PERCENT, 0));
     }
