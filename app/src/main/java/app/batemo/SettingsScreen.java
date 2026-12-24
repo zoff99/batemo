@@ -2,17 +2,19 @@ package app.batemo;
 
 import android.view.View;
 import android.widget.SeekBar;
+import android.widget.Switch;
 import android.widget.TextView;
 
 /**
- * Connects the slider and the buttons of the settings screen with the text.
+ * Fills the settings screen and reads what the user has chosen.
  */
 final class SettingsScreen implements SeekBar.OnSeekBarChangeListener
 {
     private final TextView targetText;
     private final SeekBar targetBar;
+    private final Switch averageSwitch;
 
-    SettingsScreen(View root, int targetLevel)
+    SettingsScreen(View root, int targetLevel, boolean averageEnabled)
     {
         targetText = root.findViewById(R.id.target_text);
         targetBar = root.findViewById(R.id.target_bar);
@@ -20,6 +22,8 @@ final class SettingsScreen implements SeekBar.OnSeekBarChangeListener
         targetBar.setOnSeekBarChangeListener(this);
         changeOnClick(root.findViewById(R.id.target_minus), -1);
         changeOnClick(root.findViewById(R.id.target_plus), 1);
+        averageSwitch = root.findViewById(R.id.average_switch);
+        averageSwitch.setChecked(averageEnabled);
         updateText();
     }
 
@@ -39,6 +43,11 @@ final class SettingsScreen implements SeekBar.OnSeekBarChangeListener
     int getTargetLevel()
     {
         return targetBar.getProgress();
+    }
+
+    boolean isAverageEnabled()
+    {
+        return averageSwitch.isChecked();
     }
 
     private void updateText()

@@ -1,6 +1,8 @@
 package app.batemo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.os.SystemClock;
 import android.view.MotionEvent;
@@ -272,15 +274,22 @@ public class ScreenshotTest
     {
         View root = paparazzi.inflate(R.layout.activity_settings);
         root.setBackgroundResource(R.color.background);
-        new SettingsScreen(root, 20);
+        new SettingsScreen(root, 20, true);
         paparazzi.snapshot(root);
+    }
+
+    @Test
+    public void settingsLandscape()
+    {
+        useDevice(turnToLandscape(DeviceConfig.NEXUS_5));
+        settings();
     }
 
     @Test
     public void settingsButtonsChangeByOne()
     {
         View root = paparazzi.inflate(R.layout.activity_settings);
-        SettingsScreen screen = new SettingsScreen(root, 98);
+        SettingsScreen screen = new SettingsScreen(root, 98, true);
         View minus = root.findViewById(R.id.target_minus);
         View plus = root.findViewById(R.id.target_plus);
 
@@ -296,6 +305,16 @@ public class ScreenshotTest
         }
         assertEquals(0, screen.getTargetLevel());
         assertEquals("0 %", getText(root, R.id.target_text));
+    }
+
+    @Test
+    public void settingsAverageCanBeTurnedOff()
+    {
+        View root = paparazzi.inflate(R.layout.activity_settings);
+        SettingsScreen screen = new SettingsScreen(root, 20, true);
+        assertTrue(screen.isAverageEnabled());
+        root.findViewById(R.id.average_switch).performClick();
+        assertFalse(screen.isAverageEnabled());
     }
 
     private void useDevice(DeviceConfig device)

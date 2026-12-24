@@ -28,4 +28,6 @@
     <string name="settings_target">Show the runtime until the battery is at</string>
     <string name="settings_minus">One percent less</string>
     <string name="settings_plus">One percent more</string>
+    <string name="settings_average">Learn the average runtime</string>
+    <string name="settings_average_details">How long a full battery lasts with your use. It gets more exact with time. Turning this off deletes what was learned.</string>
 </resources>

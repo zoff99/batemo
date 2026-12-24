@@ -18,7 +18,7 @@ public final class SettingsActivity extends Activity
         setContentView(R.layout.activity_settings);
         storage = new Storage(this);
         screen = new SettingsScreen(findViewById(R.id.settings_screen),
-                storage.loadTargetLevel());
+                storage.loadTargetLevel(), storage.loadAverageEnabled());
     }
 
     @Override
@@ -26,5 +26,6 @@ public final class SettingsActivity extends Activity
     {
         super.onPause();
         storage.saveTargetLevel(screen.getTargetLevel());
+        storage.saveAverageEnabled(screen.isAverageEnabled());
     }
 }

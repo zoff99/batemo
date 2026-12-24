@@ -38,7 +38,7 @@ All code is in `app/src/main/java/app/batemo`.
 | `BatterySample`     | One measurement: time, level, charging         |
 | `BatteryHistory`    | The list of samples, with a limited size       |
 | `HistoryText`       | Converts the history to text and back          |
-| `Storage`           | Loads and saves the history and the setting    |
+| `Storage`           | Loads and saves the history and the settings   |
 | `BatteryReader`     | Asks Android for the battery state             |
 | `RuntimeEstimator`  | Calculates the remaining time                  |
 | `AverageRuntime`    | Learns how long the battery lasts on average   |
@@ -46,7 +46,7 @@ All code is in `app/src/main/java/app/batemo`.
 | `BatteryGraphView`  | Draws the graph and handles the fingers        |
 | `MainScreen`        | Fills the texts of the main screen             |
 | `MainActivity`      | The main screen                                |
-| `SettingsScreen`    | Connects slider and buttons with the text      |
+| `SettingsScreen`    | Fills the settings and reads the choices       |
 | `SettingsActivity`  | The settings screen                            |
 | `SampleAlarm`       | Starts the 15 minute alarm                     |
 | `SampleReceiver`    | Stores a sample when the alarm is running      |
