@@ -19,6 +19,9 @@ import android.view.View;
  */
 public final class BatteryGraphView extends View
 {
+    /** In a longer time, the same day of the week could be there twice. */
+    private static final long MAX_WEEKDAY_SPAN = 6 * DateUtils.DAY_IN_MILLIS;
+
     private final GraphRange range = new GraphRange();
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint();
@@ -106,12 +109,18 @@ public final class BatteryGraphView extends View
         invalidate();
     }
 
-    /** Example: "Mon, 14:30" */
+    /** Example: "Mon, 14:30", or "Dec 28" if many days are visible. */
     private String formatTime(long timeMillis)
     {
         int flags = DateUtils.FORMAT_SHOW_TIME
                 | DateUtils.FORMAT_SHOW_WEEKDAY
                 | DateUtils.FORMAT_ABBREV_WEEKDAY;
+        if (range.getEnd() - range.getStart() > MAX_WEEKDAY_SPAN)
+        {
+            flags = DateUtils.FORMAT_SHOW_DATE
+                    | DateUtils.FORMAT_ABBREV_MONTH
+                    | DateUtils.FORMAT_NO_YEAR;
+        }
         return DateUtils.formatDateTime(getContext(), timeMillis, flags);
     }
 

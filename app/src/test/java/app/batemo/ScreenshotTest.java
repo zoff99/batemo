@@ -254,6 +254,16 @@ public class ScreenshotTest
     }
 
     @Test
+    public void mainManyDays()
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            addThreeDays();
+        }
+        paparazzi.snapshot(showMain(20));
+    }
+
+    @Test
     public void mainPinchZoom()
     {
         addThreeDays();
