@@ -16,6 +16,8 @@ A small battery monitor for Android 5.0 (API 21) and newer.
 - About every 15 minutes it stores one sample. This never wakes up the
   phone: if it sleeps, the sample is stored the next time it is awake.
 - At most 1000 samples are kept, which is about 10 days.
+- The average runtime is learned from the same samples. It only needs two
+  more numbers, which are saved together with the sample.
 
 ## Build
 

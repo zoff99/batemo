@@ -2,6 +2,7 @@ package app.batemo;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 /**
  * Loads and saves everything the app has to remember.
@@ -12,6 +13,9 @@ final class Storage
     private static final String KEY_HISTORY = "history";
     private static final String KEY_TARGET_LEVEL = "target_level";
     private static final int DEFAULT_TARGET_LEVEL = 20;
+    private static final String KEY_AVERAGE_ENABLED = "average_enabled";
+    private static final String KEY_AVERAGE_MILLIS = "average_millis";
+    private static final String KEY_AVERAGE_PERCENT = "average_percent";
 
     private final SharedPreferences preferences;
 
@@ -31,9 +35,57 @@ final class Storage
         BatteryHistory history = loadHistory();
         if (history.add(sample))
         {
-            preferences.edit().putString(KEY_HISTORY, HistoryText.write(history)).apply();
+            SharedPreferences.Editor editor = preferences.edit();
+            editor.putString(KEY_HISTORY, HistoryText.write(history));
+            if (loadAverageEnabled())
+            {
+                putAverageRuntime(editor, history);
+            }
+            editor.apply();
         }
         return history;
+    }
+
+    /** Updates the average runtime with the newest sample. */
+    private void putAverageRuntime(SharedPreferences.Editor editor, BatteryHistory history)
+    {
+        AverageRuntime average = loadAverageRuntime();
+        if (preferences.contains(KEY_AVERAGE_MILLIS))
+        {
+            average.learnNewest(history, SystemClock.elapsedRealtime());
+        }
+        else
+        {
+            // The first time: start with the samples that are already there.
+            average.learnAll(history);
+        }
+        editor.putLong(KEY_AVERAGE_MILLIS, average.getUsedMillis());
+        editor.putLong(KEY_AVERAGE_PERCENT, average.getUsedPercent());
+    }
+
+    AverageRuntime loadAverageRuntime()
+    {
+        return new AverageRuntime(preferences.getLong(KEY_AVERAGE_MILLIS, 0),
+                preferences.getLong(KEY_AVERAGE_PERCENT, 0));
+    }
+
+    /** Tells if the app should learn the average runtime. */
+    boolean loadAverageEnabled()
+    {
+        return preferences.getBoolean(KEY_AVERAGE_ENABLED, true);
+    }
+
+    /** If it gets disabled, everything that was learned is deleted. */
+    void saveAverageEnabled(boolean enabled)
+    {
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putBoolean(KEY_AVERAGE_ENABLED, enabled);
+        if (!enabled)
+        {
+            editor.remove(KEY_AVERAGE_MILLIS);
+            editor.remove(KEY_AVERAGE_PERCENT);
+        }
+        editor.apply();
     }
 
     /** The level (in percent) until which the runtime is calculated. */
