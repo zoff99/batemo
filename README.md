@@ -44,6 +44,7 @@ All code is in `app/src/main/java/app/batemo`.
 | `AverageRuntime`    | Learns how long the battery lasts on average   |
 | `GraphRange`        | Which part of the time line is visible         |
 | `BatteryGraphView`  | Draws the graph and handles the fingers        |
+| `FlexibleRow`       | Puts views side by side if there is space      |
 | `MainScreen`        | Fills the texts of the main screen             |
 | `MainActivity`      | The main screen                                |
 | `SettingsScreen`    | Fills the settings and reads the choices       |
