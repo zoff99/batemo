@@ -8,8 +8,8 @@ import java.util.ArrayList;
  */
 final class BatteryHistory
 {
-    /** With one sample every 15 minutes this is enough for 10 days. */
-    static final int MAX_SAMPLES = 1000;
+    /** With one sample every 15 minutes this is enough for 60 days. */
+    static final int MAX_SAMPLES = 60 * 24 * 4;
 
     /** An unchanged battery is only stored again after this time. */
     static final long MIN_INTERVAL_MILLIS = 10 * 60 * 1000L;
