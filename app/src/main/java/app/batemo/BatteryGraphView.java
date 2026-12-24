@@ -89,7 +89,7 @@ public final class BatteryGraphView extends View
         onRangeChanged();
     }
 
-    /** Zooms out, so that all data is visible. */
+    /** Shows the newest days again. */
     void resetZoom()
     {
         range.reset();

@@ -61,7 +61,7 @@ final class MainScreen
         }
     }
 
-    /** Zooms out, so that the graph shows all data. */
+    /** Lets the graph show the newest days again. */
     void resetZoom()
     {
         graphView.resetZoom();

@@ -23,9 +23,17 @@ public class GraphRangeTest
         assertEquals(endHour * HOUR, range.getEnd());
     }
 
+    /** Zooms out, so that all data is visible. */
+    private void zoomOut()
+    {
+        range.zoom(0.01f, 0.5f);
+        assertRange(0, 240);
+    }
+
     /** Zooms in to the hours 180 to 240 and then moves to 90 to 150. */
     private void zoomAndMove()
     {
+        zoomOut();
         range.zoom(4, 1);
         assertRange(180, 240);
         range.move(-1.5f);
@@ -33,11 +41,20 @@ public class GraphRangeTest
     }
 
     @Test
-    public void everythingIsShownFirst()
+    public void newestFourDaysAreShownFirst()
     {
-        assertRange(0, 240);
+        assertRange(144, 240);
         range.setData(0, 250 * HOUR);
-        assertRange(0, 250);
+        assertRange(154, 250);
+    }
+
+    @Test
+    public void shortHistoryIsShownCompletely()
+    {
+        range.setData(100 * HOUR, 105 * HOUR);
+        assertRange(100, 105);
+        range.setData(100 * HOUR, 106 * HOUR);
+        assertRange(100, 106);
     }
 
     @Test
@@ -50,6 +67,7 @@ public class GraphRangeTest
     @Test
     public void zoomKeepsTheFocusInPlace()
     {
+        zoomOut();
         range.zoom(2, 0.5f);
         assertRange(60, 180);
         range.zoom(0.5f, 0.5f);
@@ -71,7 +89,7 @@ public class GraphRangeTest
         range.zoom(0, 0.5f);
         range.zoom(-1, 0.5f);
         range.zoom(Float.NaN, 0.5f);
-        assertRange(0, 240);
+        assertRange(144, 240);
     }
 
     @Test
@@ -93,18 +111,20 @@ public class GraphRangeTest
     }
 
     @Test
-    public void resetShowsEverything()
+    public void resetShowsTheNewestFourDays()
     {
         zoomAndMove();
         range.reset();
-        assertRange(0, 240);
+        assertRange(144, 240);
+        zoomOut();
+        range.reset();
+        assertRange(144, 240);
     }
 
     @Test
     public void newDataStaysVisibleAfterZoomingOutCompletely()
     {
-        zoomAndMove();
-        range.zoom(0.01f, 0.5f);
+        zoomOut();
         range.setData(0, 250 * HOUR);
         assertRange(0, 250);
     }

@@ -10,7 +10,7 @@ A small battery monitor for Android 5.0 (API 21) and newer.
   gets more exact with time and can be turned off in the settings.
 - While charging, it shows how long it takes until the battery is full.
 - Shows the level over time as a graph. Charging has its own color.
-  Pinch to zoom, drag to move, double tap to show everything.
+  Pinch to zoom, drag to move, double tap to show the newest 4 days.
 
 ## Battery use
 

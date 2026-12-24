@@ -260,7 +260,15 @@ public class ScreenshotTest
         {
             addThreeDays();
         }
-        paparazzi.snapshot(showMain(20));
+        View root = showMain(20);
+        paparazzi.snapshot(root, "at_first");
+
+        View graph = root.findViewById(R.id.graph);
+        for (int i = 0; i < 5; i++)
+        {
+            pinch(graph, 900, 200);
+        }
+        paparazzi.snapshot(root, "zoomed_out");
     }
 
     @Test
