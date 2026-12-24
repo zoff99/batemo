@@ -81,7 +81,12 @@ public class ScreenshotTest
     {
         View root = paparazzi.inflate(R.layout.activity_main);
         root.setBackgroundResource(R.color.background);
-        new MainScreen(root).show(history, targetLevel);
+        MainScreen screen = new MainScreen(root);
+        screen.show(history, targetLevel);
+
+        AverageRuntime average = new AverageRuntime(0, 0);
+        average.learnAll(history);
+        screen.showAverage(average, targetLevel);
         return root;
     }
 
@@ -105,6 +110,8 @@ public class ScreenshotTest
         assertEquals("Discharging", getText(root, R.id.state));
         assertEquals("11 h 12 min until 20 %", getText(root, R.id.estimate));
         assertEquals("Thu. 08.01.2026 14:27", getText(root, R.id.end_time));
+        assertEquals("22 h 6 min", getText(root, R.id.average_time));
+        assertEquals("100 % to 20 %", getText(root, R.id.average_range));
     }
 
     @Test
@@ -138,6 +145,7 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
         assertEquals("Runtime is shown after the level drops by 1 %",
                 getText(root, R.id.estimate));
+        assertEquals("still learning", getText(root, R.id.average_time));
         assertEndTimeIsHidden(root);
     }
 
@@ -224,6 +232,25 @@ public class ScreenshotTest
             useDevice(withTextSize(DeviceConfig.NEXUS_5, textSize));
             paparazzi.snapshot(showMain(20), "size_" + textSize);
         }
+    }
+
+    @Test
+    public void mainAverageOfSomeDays()
+    {
+        addThreeDays();
+        View root = paparazzi.inflate(R.layout.activity_main);
+        root.setBackgroundResource(R.color.background);
+        MainScreen screen = new MainScreen(root);
+        screen.show(history, 20);
+
+        // 29 minutes per percent
+        screen.showAverage(new AverageRuntime(2900 * MINUTE, 100), 20);
+        paparazzi.snapshot(root, "on");
+        assertEquals("1 d 14 h 40 min", getText(root, R.id.average_time));
+
+        screen.hideAverage();
+        paparazzi.snapshot(root, "off");
+        assertEquals(View.GONE, root.findViewById(R.id.average).getVisibility());
     }
 
     @Test

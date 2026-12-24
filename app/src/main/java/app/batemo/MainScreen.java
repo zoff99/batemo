@@ -27,6 +27,9 @@ final class MainScreen
     private final TextView stateView;
     private final TextView estimateView;
     private final TextView endTimeView;
+    private final View averageView;
+    private final TextView averageTimeView;
+    private final TextView averageRangeView;
     private final TextView targetView;
     private final BatteryGraphView graphView;
 
@@ -37,6 +40,9 @@ final class MainScreen
         stateView = root.findViewById(R.id.state);
         estimateView = root.findViewById(R.id.estimate);
         endTimeView = root.findViewById(R.id.end_time);
+        averageView = root.findViewById(R.id.average);
+        averageTimeView = root.findViewById(R.id.average_time);
+        averageRangeView = root.findViewById(R.id.average_range);
         targetView = root.findViewById(R.id.legend_target);
         graphView = root.findViewById(R.id.graph);
 
@@ -91,6 +97,27 @@ final class MainScreen
             stateView.setTextColor(resources.getColor(R.color.discharging));
             estimateView.setText(getDischargingText(history, estimate, targetLevel));
         }
+    }
+
+    /** Shows how long a full battery lasts on average until the target level. */
+    void showAverage(AverageRuntime average, int targetLevel)
+    {
+        long millis = average.getMillis(targetLevel);
+        if (millis == AverageRuntime.UNKNOWN)
+        {
+            averageTimeView.setText(R.string.average_unknown);
+        }
+        else
+        {
+            averageTimeView.setText(formatDays(millis));
+        }
+        averageRangeView.setText(resources.getString(R.string.average_range, targetLevel));
+        averageView.setVisibility(View.VISIBLE);
+    }
+
+    void hideAverage()
+    {
+        averageView.setVisibility(View.GONE);
     }
 
     /** Shows the date and time when the estimated time is over. */
@@ -164,6 +191,18 @@ final class MainScreen
         }
         return resources.getString(R.string.runtime_unknown_unchanged,
                 history.getNewest().level, formatDuration(unchangedMillis));
+    }
+
+    /** Like formatDuration, but with days if it is long enough. */
+    private String formatDays(long millis)
+    {
+        long hours = millis / MINUTE_MILLIS / 60;
+        if (hours < 24)
+        {
+            return formatDuration(millis);
+        }
+        long minutes = millis / MINUTE_MILLIS % 60;
+        return resources.getString(R.string.duration_days, hours / 24, hours % 24, minutes);
     }
 
     private String formatDuration(long millis)

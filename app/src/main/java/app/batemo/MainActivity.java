@@ -75,6 +75,16 @@ public final class MainActivity extends Activity
         {
             history = storage.addSample(sample);
         }
-        screen.show(history, storage.loadTargetLevel());
+
+        int targetLevel = storage.loadTargetLevel();
+        screen.show(history, targetLevel);
+        if (storage.loadAverageEnabled())
+        {
+            screen.showAverage(storage.loadAverageRuntime(history), targetLevel);
+        }
+        else
+        {
+            screen.hideAverage();
+        }
     }
 }
