@@ -40,9 +40,9 @@ final class BatteryReader
             return null;
         }
 
-        int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
-        boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING
-                || status == BatteryManager.BATTERY_STATUS_FULL;
+        // This is 0 without a charger. EXTRA_STATUS is not used, because many
+        // phones say "not charging" when they are full but still plugged in.
+        boolean charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
 
         int percent = Math.round(level * 100f / scale);
         return new BatterySample(System.currentTimeMillis(), percent, charging);

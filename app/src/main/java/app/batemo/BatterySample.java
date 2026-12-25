@@ -11,7 +11,7 @@ final class BatterySample
     /** How full the battery was, from 0 to 100 percent. */
     final int level;
 
-    /** True if the battery was charging (or already full on the charger). */
+    /** True if the phone was plugged in to a charger. */
     final boolean charging;
 
     BatterySample(long timeMillis, int level, boolean charging)
