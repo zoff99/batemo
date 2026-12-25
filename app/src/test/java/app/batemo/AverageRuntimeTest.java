@@ -76,16 +76,6 @@ public class AverageRuntimeTest
     }
 
     @Test
-    public void learnsFromStoredHistory()
-    {
-        add(0, 100, false);
-        add(10, 80, false);
-        AverageRuntime other = new AverageRuntime(0, 0);
-        other.learnAll(history);
-        assertEquals(average.getMillis(20), other.getMillis(20));
-    }
-
-    @Test
     public void oldUseLosesItsWeight()
     {
         // The battery got worse: 1 hour per percent before, now half of it.

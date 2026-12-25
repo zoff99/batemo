@@ -14,8 +14,12 @@ final class Storage
     private static final String KEY_TARGET_LEVEL = "target_level";
     private static final int DEFAULT_TARGET_LEVEL = 20;
     private static final String KEY_AVERAGE_ENABLED = "average_enabled";
-    private static final String KEY_AVERAGE_MILLIS = "average_millis";
-    private static final String KEY_AVERAGE_PERCENT = "average_percent";
+    private static final String KEY_AVERAGE_MILLIS = "average_used_millis";
+    private static final String KEY_AVERAGE_PERCENT = "average_used_percent";
+
+    // Older versions saved wrong numbers with these names.
+    private static final String KEY_OLD_AVERAGE_MILLIS = "average_millis";
+    private static final String KEY_OLD_AVERAGE_PERCENT = "average_percent";
 
     private final SharedPreferences preferences;
 
@@ -49,24 +53,16 @@ final class Storage
     /** Updates the average runtime with the newest sample. */
     private void putAverageRuntime(SharedPreferences.Editor editor, BatteryHistory history)
     {
-        AverageRuntime average = loadAverageRuntime(history);
-        if (preferences.contains(KEY_AVERAGE_MILLIS))
-        {
-            average.learnNewest(history, SystemClock.elapsedRealtime());
-        }
+        AverageRuntime average = loadAverageRuntime();
+        average.learnNewest(history, SystemClock.elapsedRealtime());
         editor.putLong(KEY_AVERAGE_MILLIS, average.getUsedMillis());
         editor.putLong(KEY_AVERAGE_PERCENT, average.getUsedPercent());
+        editor.remove(KEY_OLD_AVERAGE_MILLIS);
+        editor.remove(KEY_OLD_AVERAGE_PERCENT);
     }
 
-    AverageRuntime loadAverageRuntime(BatteryHistory history)
+    AverageRuntime loadAverageRuntime()
     {
-        if (!preferences.contains(KEY_AVERAGE_MILLIS))
-        {
-            // The first time: start with the samples that are already there.
-            AverageRuntime average = new AverageRuntime(0, 0);
-            average.learnAll(history);
-            return average;
-        }
         return new AverageRuntime(preferences.getLong(KEY_AVERAGE_MILLIS, 0),
                 preferences.getLong(KEY_AVERAGE_PERCENT, 0));
     }

@@ -84,10 +84,21 @@ public class ScreenshotTest
         MainScreen screen = new MainScreen(root);
         screen.show(history, targetLevel);
 
-        AverageRuntime average = new AverageRuntime(0, 0);
-        average.learnAll(history);
-        screen.showAverage(average, targetLevel);
+        screen.showAverage(learnAverage(), targetLevel);
         return root;
+    }
+
+    /** Learns like the app does: after each sample. */
+    private AverageRuntime learnAverage()
+    {
+        AverageRuntime average = new AverageRuntime(0, 0);
+        BatteryHistory learned = new BatteryHistory();
+        for (int i = 0; i < history.size(); i++)
+        {
+            learned.add(history.get(i));
+            average.learnNewest(learned, Long.MAX_VALUE);
+        }
+        return average;
     }
 
     private static String getText(View root, int id)

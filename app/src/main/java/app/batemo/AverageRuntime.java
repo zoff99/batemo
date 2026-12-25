@@ -44,15 +44,6 @@ final class AverageRuntime
         return usedPercent;
     }
 
-    /** Learns from all samples that are already stored. */
-    void learnAll(BatteryHistory history)
-    {
-        for (int i = 1; i < history.size(); i++)
-        {
-            learn(history.get(i - 1), history.get(i));
-        }
-    }
-
     /**
      * Learns from the newest sample. The uptime is the time since the phone
      * was turned on. If the phone was off since the sample before, this time

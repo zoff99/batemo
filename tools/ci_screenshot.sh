@@ -69,6 +69,8 @@ adb shell "run-as $PACKAGE sh -c 'cat > shared_prefs/batemo.xml'" <<XML
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <string name="history">$HISTORY</string>
+    <long name="average_used_millis" value="216900000" />
+    <long name="average_used_percent" value="218" />
 </map>
 XML
 
