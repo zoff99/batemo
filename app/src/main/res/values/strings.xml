@@ -21,7 +21,7 @@
     <string name="duration_days">%1$d d %2$d h %3$d min</string>
     <string name="average">Average</string>
     <string name="average_range">100 %% to %1$d %%</string>
-    <string name="average_unknown">still learning</string>
+    <string name="average_unknown">learning, %1$d of %2$d %%</string>
     <string name="graph_description">Graph of the battery level over time</string>
     <string name="legend_discharging">Discharging</string>
     <string name="legend_charging">Charging</string>

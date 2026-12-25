@@ -156,7 +156,7 @@ public class ScreenshotTest
         paparazzi.snapshot(root);
         assertEquals("Runtime is shown after the level drops by 1 %",
                 getText(root, R.id.estimate));
-        assertEquals("still learning", getText(root, R.id.average_time));
+        assertEquals("learning, 0 of 10 %", getText(root, R.id.average_time));
         assertEndTimeIsHidden(root);
     }
 

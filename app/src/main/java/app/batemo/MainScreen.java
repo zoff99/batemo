@@ -105,7 +105,8 @@ final class MainScreen
         long millis = average.getMillis(targetLevel);
         if (millis == AverageRuntime.UNKNOWN)
         {
-            averageTimeView.setText(R.string.average_unknown);
+            averageTimeView.setText(resources.getString(R.string.average_unknown,
+                    average.getUsedPercent(), AverageRuntime.MIN_USED_PERCENT));
         }
         else
         {
