@@ -80,7 +80,7 @@ public final class MainActivity extends Activity
         screen.show(history, targetLevel);
         if (storage.loadAverageEnabled())
         {
-            screen.showAverage(storage.loadAverageRuntime(), targetLevel);
+            screen.showAverage(storage.loadAverageRuntime(history), targetLevel);
         }
         else
         {

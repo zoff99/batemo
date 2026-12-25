@@ -22,6 +22,9 @@ final class AverageRuntime
      */
     static final int MAX_USED_PERCENT = 3000;
 
+    /** This much drop shows that the phone is not plugged in any more. */
+    private static final int UNPLUGGED_DROP = 3;
+
     /** A longer time between two samples is not used, the clock may be wrong. */
     private static final long MAX_GAP_MILLIS = 24 * 60 * 60 * 1000L;
 
@@ -42,6 +45,48 @@ final class AverageRuntime
     long getUsedPercent()
     {
         return usedPercent;
+    }
+
+    /** Tells if the battery was used enough to know the average. */
+    boolean isKnown()
+    {
+        return usedPercent >= MIN_USED_PERCENT;
+    }
+
+    /**
+     * Learns from all stored samples.
+     *
+     * Samples of older versions can say "not charging" for a full phone that
+     * is still plugged in. So after charging, nothing is learned until the
+     * level has clearly dropped.
+     */
+    void learnAll(BatteryHistory history)
+    {
+        if (history.size() == 0)
+        {
+            return;
+        }
+
+        boolean maybePluggedIn = true;
+        int chargedLevel = history.get(0).level;
+        for (int i = 1; i < history.size(); i++)
+        {
+            BatterySample older = history.get(i - 1);
+            BatterySample newer = history.get(i);
+            if (newer.charging || newer.level > older.level)
+            {
+                maybePluggedIn = true;
+                chargedLevel = newer.level;
+            }
+            else if (!maybePluggedIn)
+            {
+                learn(older, newer);
+            }
+            else if (newer.level <= chargedLevel - UNPLUGGED_DROP)
+            {
+                maybePluggedIn = false;
+            }
+        }
     }
 
     /**
@@ -88,7 +133,7 @@ final class AverageRuntime
      */
     long getMillis(int targetLevel)
     {
-        if (usedPercent < MIN_USED_PERCENT)
+        if (!isKnown())
         {
             return UNKNOWN;
         }

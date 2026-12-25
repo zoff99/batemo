@@ -1,6 +1,7 @@
 package app.batemo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -73,6 +74,32 @@ public class AverageRuntimeTest
         assertEquals(0, average.getUsedMillis());
         average.learnNewest(history, 9 * HOUR);
         assertEquals(8 * HOUR, average.getUsedMillis());
+    }
+
+    @Test
+    public void learnsFromStoredSamples()
+    {
+        // Plugged in for 10 hours, but the old samples say "not charging".
+        add(0, 90, true);
+        add(1, 100, true);
+        add(2, 100, false);
+        add(11, 100, false);
+        add(12, 97, false);
+        add(22, 77, false);
+
+        AverageRuntime other = new AverageRuntime(0, 0);
+        other.learnAll(history);
+        assertEquals(10 * HOUR, other.getUsedMillis());
+        assertEquals(20, other.getUsedPercent());
+        assertTrue(other.isKnown());
+    }
+
+    @Test
+    public void emptyHistoryTeachesNothing()
+    {
+        average.learnAll(history);
+        assertEquals(0, average.getUsedMillis());
+        assertFalse(average.isKnown());
     }
 
     @Test
